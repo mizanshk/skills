@@ -60,7 +60,7 @@ Directs a short video of a real, running page: what it should say in one sentenc
 
 You get a storyboard of still pictures first, and the agent waits for your yes before it records anything that moves. A still takes seconds to change and a recorded scene takes minutes, so that's the moment to say you don't like it.
 
-There's a [worked example](skills/second-unit/references/example.md) that starts with a weak plan and repairs it.
+There's a [worked example](skills/second-unit/examples/planner.md): one whole video of an invented recipe site, with every call the agent makes.
 
 Triggers on "make a video of this project", "launch video", "product demo".
 
@@ -70,7 +70,7 @@ Judges a video made with Second Unit from its pictures and says what to change, 
 
 An agent that made a video knows what every picture is meant to say, so it's a bad judge of whether they say it. Where your app can start a second agent, the skill gives it only the pictures and asks what the product does. If the answer is wrong, the scenes are the problem, and moving the camera won't fix it.
 
-On its own it only reviews and changes nothing. After a video made with `second-unit`, the agent also repairs what it finds and looks again, three rounds at most.
+On its own it only reviews and changes nothing. After a video made with `second-unit`, the agent also repairs what it finds and looks again, two rounds at most.
 
 Triggers on "is this video good", "what's wrong with my video", "review it".
 

@@ -1,238 +1,127 @@
-# Keys for each kind of scene
+# The camera
 
-Opened at step 5. Find the view of the scene, copy its keys, and put in the scene's own aim, width and times.
+The page is always 1440 px wide and 900 px high. `width` says how many of those px the picture shows, so a small number is close. `at` is the middle of the picture and `focus` is what is sharp. Both take `[x, y]`, or a name that read_shot lists under `elements`. No other name works.
 
-## The views
+"The thing" of a shot is what the person acts on or what changes, with what opens from it. Its box is what is seen of it, not the larger area that takes the click, and comes from read_shot of that shot.
 
-| View | `pageAngle` | `yaw`, to either side | `pitch` | `fstop` |
-|---|---|---|---|---|
-| Flat on the ground | 0 | 30 to 40 | 28 to 40 | 2 |
-| From the side | none | 16 to 32 | 4 to 10 | 2 |
-| Straight on | none | 0 | 0 | 8 |
+## Which view
 
-- Each view keeps its `fstop` in every scene of the video, so that its blur looks like one lens. The one exception is a scene in which the focus moves and the camera stands still: see The change of focus.
-- `yaw` below 0 looks from the left, above 0 from the right. Look from the side on which the thing lies, so that it is the near and larger part.
-- From the side, take a `yaw` of 24 or more for a thing that is taller than wide, such as a side panel or a menu. A wide thing at that angle is too small at its far end.
-- `focus` names the thing the scene is about. What is far from it goes soft, and that is what shows where to look.
-- `pageAngle` belongs to the scene and not to a key, so no move leads from a flat view to another kind. 90 is upright, 0 flat on the ground.
-- Never lean the page back halfway. At a `pageAngle` of 45 to 60 and a `pitch` of 30 to 40 the two angles cancel each other, and the page is seen nearly straight on.
+In an app or a website, take the first line that fits:
 
-## What holds for all of them
+1. The first shot is **Lying**.
+2. The last shot is **Rising**.
+3. One small thing is acted on, such as a button, a field, or a menu in which one row is picked: **Side**. One thing is sharp and the rest soft, which points at it.
+4. Everything else, such as a list, a table, a chart, more than 8 words, or several places that change at once: **Straight**, because a list needs everything sharp.
 
-- The page is 1440 × 900 page px. `at` and `focus` are the name of an element as read_shot gives it, or `[x, y]` in page px. Take the name wherever there is one: a site can load with other content the next time and shift by 30 px.
-- `width` is how many page px the picture is wide. The examples are for a 16:9 video. For another shape, put in the widths of step 4 and read the last part of this file.
-- Standing still is two keys with the same values.
-- When the video comes back to a view, also after a scene in between, the focus is on the thing on which it was left. Anywhere else, it seems to have jumped.
-- A move of the camera takes 0.8 s. It takes 1.2 s when the width more than doubles or halves, or when an angle changes by 8° or more. A change of focus takes 0.8 s. The key at which either starts has `"ease": "smootherstep"`, so that it starts and stops gently.
-- The last key has the scene's last second as its `t`. Film each scene with `seconds` set to its planned length, so that keys and scene end together.
-- `keys` is replaced as a whole. Give every key of the scene. In a video with several scenes, `scenes` has one entry for each, and `{}` for one that stays.
-- When the aim would put more than half of the picture beside the page, move it inward until half is left. From the side and straight on, a quarter is the limit.
+In a show:
 
-## The ground and the light, once for the video
+1. A button or another small thing: **Lying close**.
+2. The moment people would play again, and the last shot: **Filled**.
+3. Everything else, such as its first view or a place with a heading in it: **Leaning**.
 
-```json
-{ "about": "Dark ground, light falls off",
-  "change": { "field": { "center": "#0a0a0a", "edge": "#030303" }, "look": { "falloff": 0.55 } } }
-```
+Two angled shots in a row differ in their angle: one lies and the other stands, or the second has the other sign of `yaw`.
 
-`falloff` darkens the page with the distance from the scene's `light`. A scene without a `light` of its own gets a bright spot that follows the focus, and a pale page goes grey around it. So every scene names one:
+## How close
 
-- Flat on the ground: `"light": { "at": [x, y], "size": 640 }`. `at` is the centre of the thing in the scene's first picture, so that the light stays when the focus moves. `size` is three quarters of the scene's largest width.
-- From the side, straight on and a title page: `"light": { "at": [720, 450], "size": 3000 }`, which lights all of the page evenly.
+The `width` a shot ends on comes from the box of its thing, rounded to tens. When something opens during the shot, the box holds both from the start.
 
-## Flat on the ground
+- **Side:** twice the box's width, or 2.1 times its height, whichever is more, from 480 to 1000. A button with its open menu, 150 × 328 together, gets 690.
+- **Straight:** 1.25 times the box's width, or 2 times its height, whichever is more, from 480 to 1360. Of a list longer than the window, only the part in the window counts.
 
-For the first scene, and for cards, pictures, a chart or a grid with colour. The page lies on the ground, and the camera looks across it from one corner. The examples change scene 1 of a video with three scenes.
+The other views have their own `width`.
 
-```json
-{ "about": "Cards flat on the ground",
-  "change": { "scenes": [ { "pageAngle": 0, "light": { "at": [640, 420], "size": 640 }, "keys": [
-    { "t": 0,   "at": "Lesson cards", "width": 860, "yaw": -36, "pitch": 32, "focus": "First lesson", "fstop": 2, "ease": "linear" },
-    { "t": 3.5, "at": "Lesson cards", "width": 860, "yaw": -36, "pitch": 32, "focus": "First lesson", "fstop": 2, "ease": "linear" }
-  ] }, {}, {} ] } }
-```
+## The drift
 
-Look at the still, and change it until all three are so:
+Every shot in which the camera has no other move drifts closer: it begins at 1.06 times its `width` and ends on its `width`, with `"ease": "linear"` and every other value the same. More than 8 % disturbs the reading, and in and out again looks like a mistake.
 
-1. **An edge or a corner of the page is in the picture, with ground beyond it,** and the ground takes up a tenth to a half of the picture. Without an edge the page is a pattern, and with more ground it is a small thing far away. Move the aim towards the nearest corner, or look from the other side.
-2. **Something with colour lies between the camera and the thing,** where it is soft: a picture, a coloured card, a chart. A page of grey text on white has nothing to go soft, so film it from the side.
-3. **The thing is sharp.** Where its words have to be read, the width is at most 30 times their px size, 600 for a heading of 20 px. Where we are, they need not be read.
+## The ground and the light
 
-What the ranges are for:
+The ground follows the page, and every shot of a video has the same one. Set it once. A dark page and a show get the `center` `#0a0a0a` and the `edge` `#030303`, a light page `#dededb` and `#cfcfcc`. The `falloff` is 0.55 for a dark page, and 0.15 for a light page and for every show.
 
-- A `yaw` under 30 loses the diagonal. Over 40, lines of text run so steeply that they are hard to read. When the focus goes along a line that is read meanwhile, take about 22, with an `fstop` of 1.5: more of the line is sharp at a time, and the change can still be seen.
-- A `pitch` under 28 squeezes the letters flat. Over 40 the view gets flatter.
-- At `fstop` 1.4 the blur takes over the picture. 2 keeps the depth and leaves more to read. Only the change of focus goes down to 1.5.
-- These values suit pale pages with coloured parts. On a dark page, see on the still whether the edge can be told from the ground. If it can't, make the ground lighter until it can.
-- In a 9:16 picture the page is a narrow band under a black half. Film a 9:16 video from the side, also its first scene.
+Each shot has its own spotlight. Lying has a small one, so that the page comes out of the dark. In every other view a small one turns the page grey, so its `size` is 3000.
 
-## Going closer, flat on the ground
+## Lying, for the first shot
 
-One move: aim, width and focus change between the same two keys. The angles stay.
+The page lies on the ground, and the camera swings up and back for 2.4 s.
 
 ```json
-{ "about": "Closer to the second lesson",
-  "change": { "scenes": [ { "pageAngle": 0, "light": { "at": [640, 420], "size": 640 }, "keys": [
-    { "t": 0,   "at": "Lesson cards",  "width": 860, "yaw": -36, "pitch": 32, "focus": "First lesson",  "fstop": 2, "ease": "linear" },
-    { "t": 1.0, "at": "Lesson cards",  "width": 860, "yaw": -36, "pitch": 32, "focus": "First lesson",  "fstop": 2, "ease": "smootherstep" },
-    { "t": 1.8, "at": "Second lesson", "width": 520, "yaw": -36, "pitch": 32, "focus": "Second lesson", "fstop": 2, "ease": "linear" },
-    { "t": 4,   "at": "Second lesson", "width": 520, "yaw": -36, "pitch": 32, "focus": "Second lesson", "fstop": 2, "ease": "linear" }
-  ] }, {}, {} ] } }
+{ "pageAngle": 0, "duration": 2.4, "light": { "at": [480, 520], "size": 640 }, "keys": [
+  { "t": 0,   "at": [372, 510], "width": 672, "yaw": -42.7, "pitch": 27.8, "focus": "Topic", "fstop": 2.5, "ease": [0.4, 0.25, 0.5, 1] },
+  { "t": 2.4, "at": [620, 510], "width": 860, "yaw": -36,   "pitch": 32,   "focus": "Topic", "fstop": 2,   "ease": "linear" } ] }
 ```
 
-## A scene that flows on
+`focus` is a heading, the title of a card or the word on a button. When its middle lies right of x 720, mirror these values: both `yaw` get a plus, and every x becomes 1440 minus x.
 
-The new scene begins on the picture on which the scene before ended. Here scene 2 goes on from the example above.
+Both the picture at 0 s and the one at 2.4 s show an edge of the page with ground beyond it, a corner if the text lies near one, and the whole text, readable. If not, move both `at` and the light towards the text by the same amount, or change both `width` by 100: less for small letters, more for a long heading.
 
-- Its `steps` bring the page to the state in which that scene ends: the same steps, then what happened in its `during`.
-- It has the same `pageAngle` and the same `light`.
-- When a click has opened another screen, take `[x, y]` for `at` and `focus` in its first key, because the names of the last screen are gone. The same goes for a name on the same page that vanishes, such as an entry of a menu that has closed.
-- Before a click that opens another screen, choose the last key for both screens: at its aim, width and focus the next one has to show its heading, whole and sharp. Try it with see_picture on both.
-- When the cursor is in the picture at the join, the new scene has a `hover` at 0 in its `during`, or the cursor vanishes there. Then put it on the spot where it stood, with the first of the scene's `cursorKeys`.
-- Its first key has every value of that scene's last key, and the scene before ends with two equal keys.
-- Then look at the last picture of one and the first of the other with see_picture. A difference of a few px is seen as a jump.
+## Side, for one small thing
+
+The page stands upright. `yaw` is 24 when the middle of the thing lies right of x 720. `pitch` is 6 when the thing is taller than 300 px. `fstop` is 1.6 from a `width` of 900, because far away everything looks sharp.
 
 ```json
-{ "about": "Goes on where scene 1 ended",
-  "change": { "scenes": [ {}, { "pageAngle": 0, "light": { "at": [640, 420], "size": 640 }, "keys": [
-    { "t": 0, "at": "Second lesson", "width": 520, "yaw": -36, "pitch": 32, "focus": "Second lesson", "fstop": 2, "ease": "linear" },
-    { "t": 3, "at": "Second lesson", "width": 520, "yaw": -36, "pitch": 32, "focus": "Second lesson", "fstop": 2, "ease": "linear" }
-  ] }, {} ] } }
+{ "pageAngle": 90, "duration": 3, "light": { "at": [720, 450], "size": 3000 }, "keys": [
+  { "t": 0, "at": "Topic", "width": 510, "yaw": -24, "pitch": 8, "focus": "Topic", "fstop": 2, "ease": "linear" },
+  { "t": 3, "at": "Topic", "width": 480, "yaw": -24, "pitch": 8, "focus": "Topic", "fstop": 2, "ease": "linear" } ] }
 ```
 
-The other examples change scene 2 of a video with three scenes.
+**Two actions in one shot,** such as a menu and the row picked in it: less than 300 px apart, the camera stays on the middle of both and drifts. Otherwise it goes from the first to the second in 1.3 s with `smootherstep`, while the page rests, with the focus, and nothing drifts.
 
-## From the side, standing still
+## Straight, for what is read as a whole
 
-For a click and its result in the same place. The click is at 1.0 s.
+The block of Side with `"yaw": 0, "pitch": 0, "fstop": 8`.
+
+## Rising, for the last shot
+
+The page lies on the ground with the result on it. The camera begins close on words of the result, or on a clear edge in it when it has none, rises for 4.5 s while it goes back, and ends when the whole page stands straight in the picture, with its edges showing. It rests for 1.5 s, or for 1 s when the logo follows. For a list of cards, and elsewhere with another first `at` and `focus`:
 
 ```json
-{ "about": "From the left, on Send",
-  "change": { "scenes": [ {}, { "light": { "at": [720, 450], "size": 3000 }, "keys": [
-    { "t": 0,   "at": "Send to team", "width": 560, "yaw": -20, "pitch": 7, "focus": "Send to team", "fstop": 2, "ease": "linear" },
-    { "t": 3.5, "at": "Send to team", "width": 560, "yaw": -20, "pitch": 7, "focus": "Send to team", "fstop": 2, "ease": "linear" }
-  ] }, {} ] } }
+{ "pageAngle": 0, "duration": 6, "light": { "at": [720, 450], "size": 3000 }, "keys": [
+  { "t": 0,   "at": [640, 430], "width": 760,  "yaw": 28, "pitch": 26, "focus": [650, 430], "fstop": 2, "ease": "smootherstep" },
+  { "t": 4.5, "at": [720, 450], "width": 1660, "yaw": 0,  "pitch": 90, "focus": [720, 450], "fstop": 8, "ease": "linear" },
+  { "t": 6,   "at": [720, 450], "width": 1660, "yaw": 0,  "pitch": 90, "focus": [720, 450], "fstop": 8, "ease": "linear" } ] }
 ```
 
-When a menu opens in the scene, film_scene lists what appears under `there_at_the_end`. Aim at the middle between the control and the open menu, and choose the width so that both boxes fit with a quarter of room.
+Its first `yaw` has the other sign than the first shot's, so that the two never look alike.
 
-## The change of focus
+## Leaning, for a place in a show
 
-For a next thing that is already in the picture, at a width of 900 or less, in any view that isn't straight on. Take an `fstop` of 1.5 and a `yaw` of about 22 to either side. At 2.2 the change is hard to notice when the video plays, even if it is clear on two stills, and at a `yaw` of 36 only a few words are sharp at a time. The two middle keys differ only in `focus`. The focus arrives at 2.0 s, and the click on the second thing comes at 2.3 s or later.
+The page stands upright and still fills the picture. What counts is sharp and the rest soft, which gives the scene depth.
 
-```json
-{ "about": "Focus goes to Publish",
-  "change": { "scenes": [ {}, { "light": { "at": [720, 450], "size": 3000 }, "keys": [
-    { "t": 0,   "at": "Post editor", "width": 800, "yaw": 22, "pitch": 7, "focus": "Title field", "fstop": 1.5, "ease": "linear" },
-    { "t": 1.2, "at": "Post editor", "width": 800, "yaw": 22, "pitch": 7, "focus": "Title field", "fstop": 1.5, "ease": "smootherstep" },
-    { "t": 2.0, "at": "Post editor", "width": 800, "yaw": 22, "pitch": 7, "focus": "Publish",     "fstop": 1.5, "ease": "linear" },
-    { "t": 4,   "at": "Post editor", "width": 800, "yaw": 22, "pitch": 7, "focus": "Publish",     "fstop": 1.5, "ease": "linear" }
-  ] }, {} ] } }
-```
+It is the block of Side with `at` `[720, 440]`, `width` 1110, `yaw` -22 and `fstop` 1.2. `focus` and the light's `at` are what people should look at. When that lies right of x 720, `yaw` is 22. A place with words in it gets `width` 950 and `fstop` 1.4. When ground shows at a side, take a smaller `width`.
 
-## A click whose result is elsewhere on the page
+## Lying close, for a small thing in a show
 
-```
-Does the result stay on the page once it is there?
-├── Yes → stand close on the control, click, wait 0.6 s, move back to the whole page, stand until it is read
-└── No, it plays and is over (rows that fill one by one, a chart that draws itself)
-        → stand at the width that shows control and result together, and don't move
-```
+The page lies on the ground, and the camera is low and near.
 
-The first case, with the click at 1.0 s. On the way back the focus goes to the result. The page stays upright, because the scene began from the side, and a scene that ends like this has a `yaw` of 16 to 18.
+It is the block of Side with `pageAngle` 0, `yaw` 32 and `pitch` 22, and with `focus` and the light's `at` on the thing. The `width` is three times the thing's, at least 480. `at` is its middle, 24 px further up. `yaw` is -32 when the shot before was seen from the same side.
 
-```json
-{ "about": "Click, then the whole page",
-  "change": { "scenes": [ {}, { "light": { "at": [720, 450], "size": 3000 }, "keys": [
-    { "t": 0,   "at": "Fill the week", "width": 520,  "yaw": 16, "pitch": 6, "focus": "Fill the week", "fstop": 2, "ease": "linear" },
-    { "t": 1.6, "at": "Fill the week", "width": 520,  "yaw": 16, "pitch": 6, "focus": "Fill the week", "fstop": 2, "ease": "smootherstep" },
-    { "t": 2.8, "at": [720, 450],      "width": 1600, "yaw": 16, "pitch": 6, "focus": "Week grid",     "fstop": 2, "ease": "linear" },
-    { "t": 5,   "at": [720, 450],      "width": 1600, "yaw": 16, "pitch": 6, "focus": "Week grid",     "fstop": 2, "ease": "linear" }
-  ] }, {} ] } }
-```
+## Filled, for the big moments of a show
 
-## The whole page, as a last look
+The page fills the picture, because here the whole scene counts: the block of Straight, aimed at `[720, 450]`, with a `width` from 1440 to 1360. The last shot drifts the other way, to end on the whole page, and rests as Rising does.
 
-The flat view at a width of 1500, with a wider light. The page lies on the ground with black on three sides. It is a scene of its own after a hard cut, or the end of a move back in a flat scene.
+At `width` 1440 a 16:9 picture cuts 45 px off the top and the bottom, so move `at` when something there counts. With words at the page's left or right edge, the `width` stays 1440.
 
-```json
-{ "about": "The whole page on the ground",
-  "change": { "scenes": [ {}, { "pageAngle": 0, "light": { "at": [720, 450], "size": 1100 }, "keys": [
-    { "t": 0, "at": [720, 450], "width": 1500, "yaw": -36, "pitch": 32, "focus": [720, 450], "fstop": 2, "ease": "linear" },
-    { "t": 3, "at": [720, 450], "width": 1500, "yaw": -36, "pitch": 32, "focus": [720, 450], "fstop": 2, "ease": "linear" }
-  ] }, {} ] } }
-```
+## The logo, after the last shot
 
-## Straight on
+A hard cut, then 2.2 s in which the lens brings the logo into focus. Its three keys are the last scene of the call in [../examples/planner.md](../examples/planner.md), for a logo about 440 px wide.
 
-Only for more than 8 words in a row that have to be read, for rows or columns that are compared, for a control over a picture that the page itself shows at an angle, and for a title page. The whole page is equally sharp here, so `focus` and `fstop` do nothing.
+## Square and tall
 
-```json
-{ "about": "Straight on the price table",
-  "change": { "scenes": [ {}, { "light": { "at": [720, 450], "size": 3000 }, "keys": [
-    { "t": 0, "at": "Plans", "width": 800, "yaw": 0, "pitch": 0, "focus": "Plans", "fstop": 8, "ease": "linear" },
-    { "t": 4, "at": "Plans", "width": 800, "yaw": 0, "pitch": 0, "focus": "Plans", "fstop": 8, "ease": "linear" }
-  ] }, {} ] } }
-```
+For another shape than 16:9, call read_shot after the stills and then change_shot with `{ "about": "Square picture", "change": { "shape": "1:1" } }`, before you place the camera. Such a picture is too tall for the whole page. The widest one without ground above and below has the `width` 900 at 1:1, 720 at 4:5 and 510 at 9:16.
 
-## A title page
+- **Rising** ends there, on the result. **Filled, Leaning and the logo** begin there, and the logo is at most half as wide.
+- **Lying** ends at 640 at 1:1 and at 700 at 4:5. At 9:16 the first shot is from the side.
+- **In "How close"** the height of a box counts times 1.2 at 1:1, times 1 at 4:5 and times 0.6 at 9:16.
 
-A title page is a scene filmed from `html`. Its page is 1440 × 900 like every other.
+## The test: is it a good picture?
 
-- Width 1420, straight on, standing still. The page's own ground then fills the picture, and its edge stays outside.
-- The words are 5.5 % to 7.8 % of the width tall: about 80 to 110 px at 1420.
-- The ground is the near black of the video and the words are nearly white, in the font of the product's own CSS. The mark keeps its own colour. When it is dark, take the version the product shows on a dark ground, or set it in white.
-- Each word fades in over 0.3 s, 0.12 s after the one before, and nothing moves. Use this for every line of the video. Letters appear one by one only where somebody types in the product.
-- It lasts 2.5 s with up to four words and 3.5 s with five or six. Its first picture shows no word yet, so look at it at its last second.
+Look at each picture alone and large. All of this holds, or you make the repair after the colon.
 
-```html
-<!doctype html>
-<html><head><meta charset="utf-8"><style>
-  html, body { margin: 0; width: 1440px; height: 900px; }
-  body { display: grid; place-items: center; background: #0a0a0a; color: #f2f2f0;
-         font: 600 96px/1.1 system-ui, sans-serif; }
-  span { opacity: 0; animation: appear 0.3s ease-out forwards; }
-  span:nth-child(1) { animation-delay: 0.2s; }
-  span:nth-child(2) { animation-delay: 0.32s; }
-  span:nth-child(3) { animation-delay: 0.44s; }
-  @keyframes appear { to { opacity: 1; } }
-</style></head>
-<body><p><span>Fill</span> <span>the</span> <span>week</span></p></body></html>
-```
+1. **The thing is sharp, and its words are easy to read:** `focus` on its middle, then `fstop` 0.4 higher.
+2. **The thing is whole, and no edge cuts a word that is read.** A menu shows its first row too, and a tenth of the picture stays free around it: `at` closer to its middle, then `width` a tenth larger.
+3. **No ground shows, or a clear piece of it,** from a tenth to a third of the picture. A thin strip looks like a mistake, except around the whole page at the end, so this counts for more than the free tenth: `width` a tenth smaller, or `at` away from that side.
+4. **No half of the picture is one plain surface:** `at` towards what stands next to the thing.
+5. **The colours are as strong as on the page,** except in Lying: `light` at the thing with `size` 3000.
+6. **At an angle, something in front of the thing or behind it is clearly soft,** or the page only looks crooked: `fstop` 0.4 lower, down to 1.2, then `yaw` 6 further from 0.
 
-```json
-{ "about": "Title stands still",
-  "change": { "scenes": [ {}, { "light": { "at": [720, 450], "size": 3000 }, "keys": [
-    { "t": 0,   "at": [720, 450], "width": 1420, "yaw": 0, "pitch": 0, "focus": [720, 450], "fstop": 8, "ease": "linear" },
-    { "t": 2.5, "at": [720, 450], "width": 1420, "yaw": 0, "pitch": 0, "focus": [720, 450], "fstop": 8, "ease": "linear" }
-  ] }, {} ] } }
-```
-
-The last page of a video that plays once is the same page with the mark in place of the words and without the animation, so that the picture is whole from its first moment. Take the mark from the product's own page: its SVG, or its image by the address the page uses. Never redraw it. The address of a launch video stands under the mark, in small letters.
-
-## The end of a video that repeats
-
-Film the last scene so that it ends on the page as scene 1 shows it at its start. Give it scene 1's `pageAngle` and `light`, and its last two keys the values of scene 1's first key, 1.5 s apart. The jump back to the start is then not seen.
-
-## A video without clicks
-
-```json
-{ "about": "No cursor", "change": { "cursor": { "hidden": true } } }
-```
-
-## Tall and square pictures
-
-Set the shape before the first scene, `{ "about": "Square picture", "change": { "shape": "1:1" } }`. The height of the picture in page px is the width times the number below. The page is 900 tall, so a picture wider than the third column shows ground above and below the page.
-
-| Shape | Height = width × | The page fills the height up to a width of | Where we are, flat on the ground | The whole page |
-|---|---|---|---|---|
-| 16:9 | 0.5625 | 1600 | 860 | 1500 flat on the ground, 1600 from the side |
-| 1:1 | 1 | 900 | 640 | 1000 from the side |
-| 4:5 | 1.25 | 720 | 700 | 1000 from the side |
-| 9:16 | 1.78 | 506 | one part from the side, 480 to 506 | none |
-
-- A flat view in a square or 4:5 picture has more ground above and below. At 880 in a square it takes nearly half, which is the limit.
-- From the side, the whole page is never wider than 1000 in a square or 4:5 picture: at 1600 about half of the picture would be empty ground. At 1000 the picture shows 1000 of the page's 1440 px, so move the aim sideways until its edge runs through a gap and not through a word.
-- A 9:16 video has two distances, both between 480 and 506. Say where we are with the part that carries the product's name or the heading of the page.
-- A title page stands at the width in the third column, 1420 for 16:9, so that its ground fills the picture. Its words are 5.5 % to 7.8 % of that width tall and fit inside it: at 506 they are 28 to 39 px tall in a column in the middle of the page.
-- After a change of shape, choose every width again and look at every scene with see_picture.
+Change one value at a time. When an angled picture still fails after three changes, film the shot straight on: a calm picture is better than a bad angle.
